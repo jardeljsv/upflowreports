@@ -11,7 +11,7 @@ class AccessTab extends \CommonGLPI
     public function getTabNameForItem(\CommonGLPI $item, $withtemplate = 0)
     {
         return $item instanceof \Config && \Session::haveRight('config', UPDATE)
-            ? self::createTabEntry(self::getTypeName()) : '';
+            ? self::createTabEntry(self::getTypeName(), 0, null, 'ti ti-report') : '';
     }
 
     public static function displayTabContentForItem(\CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
