@@ -1,4 +1,4 @@
-# UPFLOW Reports 0.4.0 | Homologação
+# UPFLOW Reports 0.4.1 | Homologação
 
 Derivação local do G4F Reports SES 1.8.24 (MIT). Preserva o carregamento, o menu e a lógica de detecção de reaberturas adaptada de src/Ses/Repository.php. Motor de medição e modelos específicos para a UPFLOW. Referência: Memorando 74/2026, SEI 222532228, contrato 055201/2025-SES/DF. O código não altera a entidade, chamados, regras ou calendários.
 
@@ -6,15 +6,15 @@ Derivação local do G4F Reports SES 1.8.24 (MIT). Preserva o carregamento, o me
 
 1. Verificar GLPI 11, MariaDB com CTE e ROW_NUMBER e navegador atualizado. Conferir se a entidade 2 é a UPFLOW na cópia de homologação. Não instalar sobre g4freports.
 2. Extrair a pasta upflowreports em plugins/. Verificar a sintaxe com `find plugins/upflowreports -name '*.php' -exec php -l {} \;`. Instalar e ativar apenas o plugin no ambiente de teste.
-3. Configurar as autorizações abaixo. Com um usuário autorizado, selecionar a entidade 2 e abrir Ferramentas → Relatórios UPFLOW. Consultar uma competência e comparar os IDs com o painel Metabase. O plugin lê diretamente o banco GLPI da sessão.
+3. Configurar as autorizações abaixo. Com um usuário autorizado, abrir Ferramentas → Relatórios UPFLOW. Consultar uma competência e comparar os IDs com o painel Metabase. O plugin lê diretamente o banco GLPI da sessão.
 4. Revisar reaberturas com evidência no histórico. Registrar no GLPI a decisão da fiscalização. Exportar Word e Excel antes de recarregar. O plugin não persiste decisões. Arquivar as versões com acesso restrito. Para retirar, desativar e desinstalar o plugin.
 5. Testes locais independentes: node tests/check.cjs, python3 tests/scope.py, python3 tests/access.py e php tests/policy.php. Os testes em Python usam SQLite com dados simulados. Não substituem a validação em MariaDB e PHP.
 
-## Acesso por perfil na versão 0.4.0
+## Acesso por perfil na versão 0.4.1
 
-A lista de perfis começa vazia. As autorizações por perfil e grupo da 0.3.0 ficam armazenadas separadamente e não concedem acesso na 0.4.0. A volta à versão anterior pode reativar as combinações antigas. Revise-as antes de reverter. A desinstalação remove as duas listas.
+A atualização da 0.4.0 conserva a lista de perfis. Na primeira instalação ou atualização da 0.3.0, a lista começa vazia. As autorizações por perfil e grupo da 0.3.0 ficam armazenadas separadamente e não concedem acesso na 0.4.1. A volta à versão anterior pode reativar as combinações antigas. Revise-as antes de reverter. A desinstalação remove as duas listas.
 
-1. Selecione a entidade UPFLOW (2). Com permissão de alterar a configuração geral, abra Configurar → Geral → Relatórios UPFLOW.
+1. O escopo ativo deve incluir a UPFLOW (2). Pode ser a própria entidade, uma entidade superior com subentidades incluídas ou a visão de todas as entidades autorizadas. A consulta continua limitada à entidade 2. Com permissão de alterar a configuração geral, abra Configurar → Geral → Relatórios UPFLOW.
 2. Autorize um perfil específico de gestão. Qualquer usuário habilitado na entidade com esse perfil ativo e leitura de todos os chamados poderá consultar e exportar toda a medição, independentemente de grupo. A lista não altera direitos do GLPI. Administradores também precisam de perfil autorizado para ler o relatório.
 3. Confira o acesso em Ferramentas → Relatórios UPFLOW com dois usuários de grupos distintos do mesmo perfil. Troque de perfil e entidade e teste a URL direta /plugins/upflowreports/front/report.php. Após revogar o perfil, novas requisições devem ser negadas. Dados já carregados no navegador e arquivos baixados não podem ser revogados.
 4. A configuração se aplica apenas ao UPFLOW Reports. Não altera o G4F Reports ou o Metabase. O acesso de administração continua separado da leitura da medição.

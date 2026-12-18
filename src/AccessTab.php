@@ -20,7 +20,7 @@ class AccessTab extends \CommonGLPI
             return false;
         }
         if (!Access::canManage()) {
-            echo '<p class="alert alert-info">Selecione a entidade UPFLOW (ID 2) para gerenciar os acessos.</p>';
+            echo '<p class="alert alert-info">Use a UPFLOW (ID 2) ou uma entidade superior com as subentidades incluídas para gerenciar os acessos.</p>';
             return true;
         }
         require dirname(__DIR__) . '/inc/access.form.php';

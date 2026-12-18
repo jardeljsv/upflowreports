@@ -13,7 +13,7 @@ $_SESSION['upflowreports_form'] ??= bin2hex(random_bytes(32));
 ?>
 <div class="card m-3"><div class="card-body">
 <h2>Relatórios UPFLOW · Controle de acesso</h2>
-<p>Com a entidade UPFLOW (2) selecionada, cada perfil autorizado permite consultar a medição completa e exportar Word e Excel.</p>
+<p>Quando a sessão inclui a UPFLOW (2), diretamente ou por acesso recursivo, o perfil autorizado pode consultar e exportar a medição apenas dessa entidade.</p>
 <div class="alert alert-info">A autorização vale para todos que utilizam o perfil nesta entidade, independentemente do grupo. Prefira um perfil exclusivo da gestão UPFLOW.</div>
 <?php if (!$rules): ?>
 <p class="alert alert-warning">Nenhum acesso liberado. A regra também vale para administradores.</p>

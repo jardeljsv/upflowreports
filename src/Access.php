@@ -15,7 +15,6 @@ final class Access
     private static function inScope(): bool
     {
         return (int) Session::getLoginUserID() > 0
-            && (int) ($_SESSION['glpiactive_entity'] ?? -1) === self::ENTITY
             && Session::haveAccessToEntity(self::ENTITY);
     }
 

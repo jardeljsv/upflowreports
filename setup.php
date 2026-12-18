@@ -4,7 +4,7 @@
 require_once __DIR__ . '/inc/autoload.php';
 require_once __DIR__ . '/inc/menu.class.php';
 
-if (!defined('PLUGIN_UPFLOWREPORTS_VERSION')) { define('PLUGIN_UPFLOWREPORTS_VERSION', '0.4.0'); }
+if (!defined('PLUGIN_UPFLOWREPORTS_VERSION')) { define('PLUGIN_UPFLOWREPORTS_VERSION', '0.4.1'); }
 if (!defined('PLUGIN_UPFLOWREPORTS_MIN_GLPI')) { define('PLUGIN_UPFLOWREPORTS_MIN_GLPI', '11.0.0'); }
 
 function plugin_init_upflowreports(): void
