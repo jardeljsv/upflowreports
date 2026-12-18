@@ -30,3 +30,27 @@ if(process.argv[2]) (async()=>{
  fs.writeFileSync(process.argv[2]+(i?'.xlsx':'.docx'),Buffer.from(await b.arrayBuffer()));
  }
 })();
+
+// Export edge cases with fictional data only.
+const sample={...base,category:'Entidade > Sistema A > Login',solved:'2026-11-30 12:00:01',
+ last_solution:'2026-11-30 12:00:01',start_sec:3600,solve_sec:14401,late_sec:1,
+ title:'=TESTE <exemplo>',technicians:'Técnico A, Técnico B',teams:'Grupo A',paused:60};
+const testExports=async()=>{
+ for(const input of [[],[sample],[sample,{...sample,id:2,solved:null,late_sec:90000}]]){
+  const report=calc(input);
+  const doc=await generate(window.ufModels[0],report,month,end,0).text();
+  const wb=await generate(window.ufModels[1],report,month,end,1).text();
+  assert.ok(doc.includes('word/charts/chart3.xml'));
+  assert.ok(wb.includes('sheet15.xml'));
+  assert.ok(!doc.includes('{{')&&!wb.includes('{{'));
+  if(input.length){
+   assert.ok(wb.includes('00:00:01')&&wb.includes('04:00:01'));
+   assert.ok(wb.includes('<t>=TESTE &lt;exemplo&gt;</t>'));
+   assert.equal(report.metrics[0][3],0);
+   assert.equal(report.metrics[0][4],input.length);
+  }
+  if(input.length===2)assert.ok(wb.includes('25:00:00'));
+ }
+ console.log('OK: exportações, atraso, nomes e títulos');
+};
+testExports().catch(e=>{console.error(e);process.exitCode=1;});

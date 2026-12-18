@@ -16,7 +16,31 @@ if (!$sql) { throw new RuntimeException('Consulta ausente'); }
 $result = $DB->doQuery(str_replace('@cutoff', "'".$until."'", $sql));
 if (!$result) { throw new RuntimeException('Falha ao consultar o GLPI'); }
 $rows = [];
-while ($row = $DB->fetchAssoc($result)) { $rows[] = $row; }
+$calendar = new Calendar();
+$calendarReady = $calendar->getFromDB(6);
+$asOf = date('Y-m-d H:i:s', strtotime($until) - 1);
+while ($row = $DB->fetchAssoc($result)) {
+    // Restrict titles and assignments to the rows needed by this extraction.
+    $start = $month . '-01 00:00:00';
+    $hasEvent = false;
+    foreach (['opened', 'due', 'solved', 'answered'] as $field) {
+        if ($row[$field] && $row[$field] >= $start && $row[$field] < $until) {
+            $hasEvent = true;
+            break;
+        }
+    }
+    if (!$hasEvent && ($row['due'] || ($row['solved'] && $row['solved'] < $until))) {
+        continue;
+    }
+    $row['late_sec'] = null;
+    // The GLPI deadline already reflects the SLA. Never deduct a pause twice.
+    if ($calendarReady && $row['due'] && $row['due'] >= $start && $row['due'] < $until) {
+        $stop = $row['solved'] && $row['solved'] < $until ? $row['solved'] : $asOf;
+        $row['late_sec'] = $stop > $row['due']
+            ? $calendar->getActiveTimeBetween($row['due'], $stop) : 0;
+    }
+    $rows[] = $row;
+}
 $json = json_encode([$month, $until, $rows], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
 Html::header('Relatórios UPFLOW', $_SERVER['PHP_SELF'], 'tools', 'PluginUpflowreportsMenu');
 ?>
