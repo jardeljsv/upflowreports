@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 final class Access
 {
     public const CONTEXT = 'plugin:upflowreports';
-    public const KEY = 'profile_group_pairs_v1';
+    public const KEY = 'allowed_profiles_v1';
     public const ENTITY = 2;
 
     private static function inScope(): bool
@@ -32,8 +32,8 @@ final class Access
             return [];
         }
         $rules = explode(',', $raw);
-        foreach ($rules as $pair) {
-            if (!preg_match('/^[1-9][0-9]{0,9}:[1-9][0-9]{0,9}$/D', $pair)) {
+        foreach ($rules as $profileId) {
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $profileId)) {
                 return [];
             }
         }
@@ -47,14 +47,7 @@ final class Access
             return false;
         }
         $profile = (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
-        $groups = [];
-        foreach (self::rules() as $pair) {
-            [$p, $g] = explode(':', $pair);
-            if ((int) $p === $profile) {
-                $groups[] = (int) $g;
-            }
-        }
-        if (!$groups) {
+        if ($profile < 1 || !in_array((string) $profile, self::rules(), true)) {
             return false;
         }
         // Only integer values from the session, GLPI and the validated policy.
@@ -68,7 +61,6 @@ final class Access
             '@profile' => (string) $profile,
             '@readall' => (string) Ticket::READALL,
             '@ancestors' => $parents ? implode(',', $parents) : '-1',
-            '@groups' => implode(',', $groups),
         ]);
         $res = $DB->doQuery($query);
         return $res && (bool) $DB->fetchAssoc($res);
@@ -87,7 +79,7 @@ final class Access
         if (!self::canManage()) {
             throw new AccessDeniedHttpException();
         }
-        $profiles = $groups = [];
+        $profiles = [];
         $res = $DB->doQuery("SELECT p.id,p.name FROM glpi_profiles p
             JOIN glpi_profilerights pr ON pr.profiles_id=p.id
             WHERE p.interface='central' AND pr.name='ticket'
@@ -95,11 +87,7 @@ final class Access
         while ($row = $DB->fetchAssoc($res)) {
             $profiles[(int) $row['id']] = $row['name'];
         }
-        foreach ($DB->request(['FROM'=>'glpi_groups','WHERE'=>['entities_id'=>self::ENTITY],
-            'SELECT'=>['id','name'],'ORDER'=>['name']]) as $row) {
-            $groups[(int) $row['id']] = $row['name'];
-        }
-        return [$profiles, $groups];
+        return $profiles;
     }
 
     public static function change(array $input): void
@@ -114,13 +102,12 @@ final class Access
         if (isset($input['remove']) && is_string($input['remove']) && in_array($input['remove'], $rules, true)) {
             $rules = array_values(array_diff($rules, [$input['remove']]));
         } elseif (($input['add'] ?? '') === '1') {
-            [$profiles, $groups] = self::options();
+            $profiles = self::options();
             $p = $input['profile'] ?? null;
-            $g = $input['group'] ?? null;
-            if (!is_string($p) || !is_string($g) || !isset($profiles[$p], $groups[$g])) {
-                throw new \InvalidArgumentException('Escolha um perfil elegível e um grupo da entidade 2.');
+            if (!is_string($p) || isset($input['group']) || !isset($profiles[$p])) {
+                throw new \InvalidArgumentException('Escolha um perfil elegível.');
             }
-            $rules[] = (int) $p . ':' . (int) $g;
+            $rules[] = $p;
             $rules = array_values(array_unique($rules));
         } else {
             throw new \InvalidArgumentException('Operação inválida.');

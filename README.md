@@ -1,4 +1,4 @@
-# UPFLOW Reports 0.3.0 | Homologação
+# UPFLOW Reports 0.4.0 | Homologação
 
 Derivação local do G4F Reports SES 1.8.24 (MIT). Preserva o carregamento, o menu e a lógica de detecção de reaberturas adaptada de src/Ses/Repository.php. Motor de medição e modelos específicos para a UPFLOW. Referência: Memorando 74/2026, SEI 222532228, contrato 055201/2025-SES/DF. O código não altera a entidade, chamados, regras ou calendários.
 
@@ -10,16 +10,14 @@ Derivação local do G4F Reports SES 1.8.24 (MIT). Preserva o carregamento, o me
 4. Revisar reaberturas com evidência no histórico. Registrar no GLPI a decisão da fiscalização. Exportar Word e Excel antes de recarregar. O plugin não persiste decisões. Arquivar as versões com acesso restrito. Para retirar, desativar e desinstalar o plugin.
 5. Testes locais independentes: node tests/check.cjs, python3 tests/scope.py, python3 tests/access.py e php tests/policy.php. Os testes em Python usam SQLite com dados simulados. Não substituem a validação em MariaDB e PHP.
 
-## Autorizações na versão 0.3.0
+## Acesso por perfil na versão 0.4.0
 
-A atualização substitui a permissão administrativa genérica por autorizações explícitas. Sem pares válidos, todos ficam sem acesso à medição, inclusive administradores. A versão 0.2.0 não possui a mesma proteção. Não manter uma segunda cópia publicada.
+A lista de perfis começa vazia. As autorizações por perfil e grupo da 0.3.0 ficam armazenadas separadamente e não concedem acesso na 0.4.0. A volta à versão anterior pode reativar as combinações antigas. Revise-as antes de reverter. A desinstalação remove as duas listas.
 
-1. Selecionar a entidade UPFLOW (2), com perfil habilitado para atualizar a configuração geral do GLPI. Abrir Configurar → Geral → Relatórios UPFLOW. A página alternativa é /plugins/upflowreports/front/access.php.
-2. Escolher um perfil da interface central que já tenha leitura de todos os chamados e um grupo cadastrado na entidade 2. Conferir o nome e o ID do grupo 3311. Se o grupo for de outra entidade ou compartilhado a partir da raiz, ele ficará fora da lista. Não ampliar as permissões de um perfil compartilhado apenas para habilitar o relatório.
-3. Clicar em Autorizar. Cada linha é um par independente. O perfil ativo precisa coincidir com o perfil da linha e o usuário precisa ser membro direto do grupo dessa mesma linha. Um vínculo sincronizado via LDAP na tabela de membros também vale. O usuário precisa de habilitação na entidade 2 ou de uma habilitação recursiva em ancestral. A entidade ativa deve ser a 2, mesmo para quem acessa a raiz.
-4. Para retirar acesso, clicar em Revogar. A remoção do último par fecha o acesso. A configuração usa glpi_configs no contexto plugin:upflowreports. O grupo autoriza a leitura da entidade inteira, sem restringir a seleção aos chamados atribuídos a ele. A gestão das autorizações é reservada aos administradores com UPDATE em configuração e entidade 2 selecionada.
-5. Conferir em homologação com um usuário autorizado e outro de outra empresa. Validar a URL direta /plugins/upflowreports/front/report.php, trocar perfil, trocar entidade e remover a associação ao grupo. O servidor deve negar a nova requisição em cada caso sem autorização. O cache do menu pode exigir nova sessão. A página já carregada e as cópias baixadas não podem ser revogadas retroativamente, pois Word e Excel são gerados no navegador com os dados daquela consulta.
-6. O controle vale apenas para este plugin. Não modifica permissões do G4F Reports, do Metabase ou do GLPI. Conferir esses acessos de forma independente antes de usar dados reais.
+1. Selecione a entidade UPFLOW (2). Com permissão de alterar a configuração geral, abra Configurar → Geral → Relatórios UPFLOW.
+2. Autorize um perfil específico de gestão. Qualquer usuário habilitado na entidade com esse perfil ativo e leitura de todos os chamados poderá consultar e exportar toda a medição, independentemente de grupo. A lista não altera direitos do GLPI. Administradores também precisam de perfil autorizado para ler o relatório.
+3. Confira o acesso em Ferramentas → Relatórios UPFLOW com dois usuários de grupos distintos do mesmo perfil. Troque de perfil e entidade e teste a URL direta /plugins/upflowreports/front/report.php. Após revogar o perfil, novas requisições devem ser negadas. Dados já carregados no navegador e arquivos baixados não podem ser revogados.
+4. A configuração se aplica apenas ao UPFLOW Reports. Não altera o G4F Reports ou o Metabase. O acesso de administração continua separado da leitura da medição.
 
 ## Regras a conferir antes do uso contratual
 

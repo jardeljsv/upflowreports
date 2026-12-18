@@ -15,7 +15,7 @@ class Config {
 }
 function getAncestorsOf($table,$id) { return [0]; }
 $DB = new class {
-    public function doQuery($sql) { return str_contains($sql, 'g.id IN (3311)') && str_contains($sql,'p.id=4 '); }
+    public function doQuery($sql) { return !str_contains($sql, 'glpi_groups') && (str_contains($sql,'p.id=4 ') || str_contains($sql,'p.id=12 ')); }
     public function fetchAssoc($result) { return ['permitted'=>1]; }
 };
 require dirname(__DIR__).'/src/Access.php';
@@ -25,15 +25,16 @@ function verify(bool $outcome): void {
 }
 $_SESSION = ['glpiactive_entity'=>2,'glpiactiveprofile'=>['id'=>4]];
 verify(false);
-Config::$raw='4:3311,12:21';
+Config::$raw='4';
 verify(true);
 if (Access::canManage()) { throw new RuntimeException('Leitor com permissão administrativa'); }
 $_SESSION['glpiactive_entity']=0; verify(false);
 $_SESSION['glpiactive_entity']=2;
 $_SESSION['glpiactiveprofile']['id']=12; verify(false);
 $_SESSION['glpiactiveprofile']['id']=4;
+Config::$raw='4,12'; verify(true);
 Config::$raw='4:21,12:3311'; verify(false);
 Config::$raw='4:3311,malformed'; verify(false);
-Config::$raw='4:3311';
+Config::$raw='4';
 Session::$read=false; verify(false);
 echo "OK\n";
